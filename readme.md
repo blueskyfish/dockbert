@@ -102,6 +102,7 @@ $ chmod 600 ${HOME}/etc/traefik/acme/acme.json
 ```
 
 > **Note**: The file `acme.json` must have the rights `600` (contains the private certificate keys).
+> `dockbert start` and `dockbert debug` refuse to start if the users file or the acme directory is missing, or if `acme.json` has other rights.
 > See [Traefik ACME](https://doc.traefik.io/traefik/https/acme/).
 
 ## Documentation

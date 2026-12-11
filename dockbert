@@ -53,6 +53,33 @@ if [ "${COMMAND}" != "help" ]; then
   fi
 fi
 
+#
+# Check the mounted files before starting. Docker would silently create
+# a directory for a missing bind-mount source.
+#
+if [ "${COMMAND}" = "start" ] || [ "${COMMAND}" = "debug" ]; then
+  INVALID=0
+
+  if [ ! -f "${DOCKBERT_USERS_FILE}" ]; then
+    echo "[Error] DOCKBERT_USERS_FILE '${DOCKBERT_USERS_FILE}' is not a file (create it with htpasswd)"
+    INVALID=1
+  fi;
+  if [ ! -d "${DOCKBERT_ACME_PATH}" ]; then
+    echo "[Error] DOCKBERT_ACME_PATH '${DOCKBERT_ACME_PATH}' is not a directory"
+    INVALID=1
+  elif [ -e "${DOCKBERT_ACME_PATH}/acme.json" ]; then
+    ACME_MODE=$(stat -c '%a' "${DOCKBERT_ACME_PATH}/acme.json" 2>/dev/null || stat -f '%Lp' "${DOCKBERT_ACME_PATH}/acme.json")
+    if [ "${ACME_MODE}" != "600" ]; then
+      echo "[Error] '${DOCKBERT_ACME_PATH}/acme.json' has mode ${ACME_MODE}, must be 600 (chmod 600)"
+      INVALID=1
+    fi;
+  fi;
+
+  if [ ${INVALID} = 1 ]; then
+    exit 1;
+  fi
+fi
+
 case $COMMAND in
   'debug')
     echo "[info] start the dockbert traefik. Stop with Crl+C"
