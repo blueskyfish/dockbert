@@ -16,7 +16,7 @@ Offizielle Quellen: [Migration Guide v3.8](https://doc.traefik.io/traefik/v3.8/m
 ## Docker Compose
 
 - `version:` Top-Level-Element ist in der [Compose-Spec](https://compose-spec.io/) obsolet → entfernt.
-- Legacy-Binary `docker-compose` → Compose-Plugin `docker compose` (Standard heute; im Script `dockbert` noch legacy — optionaler Folge-Task).
+- Legacy-Binary `docker-compose` → Compose-Plugin `docker compose` (Standard heute; das Script `dockbert` nutzt `docker compose`).
 
 ## Umbenennung von Netzwerk und Container
 
