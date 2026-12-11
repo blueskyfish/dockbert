@@ -41,6 +41,7 @@ The docker compose files is required some environment variables for start the Tr
 ## Setup
 
 - Create network **dockbert_net**. `docker network create dockbert_net`
+  (Upgrading from the old `dockbert-net` network? See [Migration Notes](docs/migration-notes.md#umbenennung-von-netzwerk-und-container).)
 - Define the Environment variables
 - Add bash script `dockbert` to the **PATH** for simplify start and stop the **dockbert traefik**
 
