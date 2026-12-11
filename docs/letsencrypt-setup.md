@@ -16,7 +16,7 @@ $ chmod 600 ${HOME}/etc/traefik/acme/acme.json
 
 ```shell
 # BasicAuth-Datei für das Dashboard
-$ htpasswd -cb ${HOME}/etc/users.passwd sarah password
+$ htpasswd -cB ${HOME}/etc/users.passwd sarah   # fragt das Passwort ab (bcrypt)
 ```
 
 ## 2. Umgebungsvariablen (`dockbert.env`)
@@ -75,14 +75,14 @@ Let's Encrypt verkürzt die Standard-Zertifikatslaufzeit schrittweise (Roadmap, 
 | Ab | Flag |
 |---|---|
 | heute bis 09. Feb. 2027 | nichts — Default `2160` (90 Tage) passt weiterhin |
-| 10. Feb. 2027 | `--certificatesresolvers.myresolver.acme.certificatesDuration=1536` (64 Tage) |
-| 16. Feb. 2028 | `--certificatesresolvers.myresolver.acme.certificatesDuration=1080` (45 Tage) |
+| 10. Feb. 2027 | `--certificatesresolvers.myresolver.acme.certificatesduration=1536` (64 Tage) |
+| 16. Feb. 2028 | `--certificatesresolvers.myresolver.acme.certificatesduration=1080` (45 Tage) |
 
 Beide Flags liegen bereits auskommentiert in `docker-compose.yml` (und in der [Compose-Referenz](traefik-v3-compose-reference.md)) und müssen nur aktiviert bzw. umgestellt werden.
 
 **Hinweise:**
 
-- Wer früher auf 45-Tage-Zertifikate wechseln möchte: ACME-Profil `profile=tlsserver` plus `certificatesDuration=1080` setzen (Opt-in seit Mai 2026, Quellen oben).
+- Wer früher auf 45-Tage-Zertifikate wechseln möchte: ACME-Profil `profile=tlsserver` plus `certificatesduration=1080` setzen (Opt-in seit Mai 2026, Quellen oben).
 - ARI (ACME Renewal Information), mit dem die CA das Renewal-Timing selbst vorgibt, wird von Traefik bisher nicht unterstützt — Tracking: [traefik/traefik#12461](https://github.com/traefik/traefik/issues/12461).
 - Durch die kürzeren Laufzeiten steigt die Renewal-Frequenz; die [Rate Limits](https://letsencrypt.org/docs/rate-limits/) (Renewals sind großzügig befreit) sind dafür ausgelegt, aber Renewal-Logs sollten beobachtet werden.
 
