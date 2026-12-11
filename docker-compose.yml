@@ -13,7 +13,7 @@ services:
       - "--log.level=INFO"
       - "--log.format=common"
       - "--providers.docker=true"
-      - "--providers.docker.exposedByDefault=false"
+      - "--providers.docker.exposedbydefault=false"
       - "--providers.docker.network=dockbert_net"
       - "--entrypoints.web.address=:80"
       # Globaler Permanent-Redirect (308) auf HTTPS
@@ -34,9 +34,9 @@ services:
       # Default: 2160 (90 Tage). Wird ab 10.02.2027 (64 Tage) bzw. 16.02.2028 (45 Tage) angepasst:
       # siehe docs/letsencrypt-setup.md, Abschnitt 5.
       # Ab 10.02.2027:
-      # - "--certificatesresolvers.myresolver.acme.certificatesDuration=1536"
+      # - "--certificatesresolvers.myresolver.acme.certificatesduration=1536"
       # Ab 16.02.2028:
-      # - "--certificatesresolvers.myresolver.acme.certificatesDuration=1080"
+      # - "--certificatesresolvers.myresolver.acme.certificatesduration=1080"
     labels:
       # Dashboard
       - "traefik.enable=true"
