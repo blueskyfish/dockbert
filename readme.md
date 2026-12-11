@@ -13,6 +13,7 @@
 - [Basic Auth User](#basic-auth-user)
 - [Let's Encrypt](#lets-encrypt)
 - [Documentation](#documentation)
+- [Contributing](#contributing)
 - [Copyright](#copyright)
 - [License](#license)
 
@@ -111,6 +112,15 @@ Detailed documentation is located in the [docs](docs/) folder:
 - [Traefik v3 Compose-Referenz](docs/traefik-v3-compose-reference.md)
 - [Let's Encrypt Einrichtung](docs/letsencrypt-setup.md)
 - [Migration Notes v2 → v3](docs/migration-notes.md)
+
+## Contributing
+
+Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/) and are checked by a
+[commitlint](https://commitlint.js.org/) `commit-msg` hook. Enable it once per clone (requires Node.js, only for development):
+
+```shell
+$ npm install
+```
 
 ## Copyright
 

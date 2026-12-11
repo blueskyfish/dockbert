@@ -1,0 +1,11 @@
+#!/usr/bin/env sh
+#
+# Check the commit message against Conventional Commits (commitlint).
+# Enable once per clone with: npm install
+#
+if [ ! -x node_modules/.bin/commitlint ]; then
+  echo "[commit-msg] commitlint is not installed. Run 'npm install' first." >&2
+  exit 1
+fi
+
+exec node_modules/.bin/commitlint --edit "$1"
