@@ -2,7 +2,7 @@
 
 # Dockbert
 
-> A simple [Traefik][traefik] Setup.
+> A simple [Traefik][traefik] Setup (Traefik **v3.8.2**, gepinnt).
 
 ## Table of Content
 
@@ -12,12 +12,13 @@
 - [Start and Stop](#start-and-stop)
 - [Basic Auth User](#basic-auth-user)
 - [Let's Encrypt](#lets-encrypt)
+- [Documentation](#documentation)
 - [Copyright](#copyright)
 - [License](#license)
 
 ## Requirement
 
-- A linux server (e.g Debian or Ubunutu)
+- A linux server (e.g Debian or Ubuntu)
 - [Docker CE][docker] installed in the server
 - User are able to run docker commands
 - The Apache utils and program `htpasswd` for generates the basic auth
@@ -27,7 +28,7 @@
 The docker compose files is required some environment variables for start the Traefik service.
 
 - `DOCKBERT_DOMAIN` The domain for the dashboard
-- `DOCKBERT_CONTAINER_NAME` The container name. This is optional, default `dockbert-traefik`.
+- `DOCKBERT_CONTAINER_NAME` The container name. This is optional, default `dockbert_traefik`.
 - `DOCKBERT_USERS_FILE` The file with the user authorization (see section [Basic Auth User](#basic-auth-user))
 - `DOCKBERT_ACME_EMAIL` The email address for [Let's Encrypt][letsencrypt]
 - `DOCKBERT_ACME_PATH` The directory where saving the [Let's Encrypt][letsencrypt] the data
@@ -39,7 +40,7 @@ The docker compose files is required some environment variables for start the Tr
 
 ## Setup
 
-- Create network **dockbert-net**. `docker network create dockbert-net`
+- Create network **dockbert_net**. `docker network create dockbert_net`
 - Define the Environment variables
 - Add bash script `dockbert` to the **PATH** for simplify start and stop the **dockbert traefik**
 
@@ -84,6 +85,9 @@ $ htpasswd -cb ${HOME}/etc/users.passwd sarah password
 
 > The configuration of the certificate directory is defined via the environment `DOCKBERT_ACME_PATH`.
 > An email address is also required for this purpose via environment `DOCKBERT_ACME_EMAIL`.
+>
+> Since Traefik v3 is used a permanent HTTP→HTTPS redirect is configured globally
+> ([Entrypoints Redirections](https://doc.traefik.io/traefik/routing/entrypoints/)).
 
 **Example**
 
@@ -91,12 +95,26 @@ The directory `${HOME}/etc/traefik/acme` contains the acme.json file
 
 ```shell
 $ mkdir -p ${HOME}/etc/traefik/acme
+$ touch ${HOME}/etc/traefik/acme/acme.json
+$ chmod 600 ${HOME}/etc/traefik/acme/acme.json
 ```
+
+> **Note**: The file `acme.json` must have the rights `600` (contains the private certificate keys).
+> See [Traefik ACME](https://doc.traefik.io/traefik/https/acme/).
+
+## Documentation
+
+Detailed documentation is located in the [docs](docs/) folder:
+
+- [Umsetzungsplan Migration Traefik v3](docs/umstellungsplan-traefik-v3.md)
+- [Traefik v3 Compose-Referenz](docs/traefik-v3-compose-reference.md)
+- [Let's Encrypt Einrichtung](docs/letsencrypt-setup.md)
+- [Migration Notes v2 → v3](docs/migration-notes.md)
 
 ## Copyright
 
 - Docker & Docker Compose: <https://www.docker.com/>
-- Traefik: <https://doc.traefik.io/traefik/>
+- Traefik: <https://doc.traefik.io/traefik/v3.8/>
 - Logo: <a href="https://www.flaticon.com/free-icons/duck" title="duck icons" target="_blank">Duck icons created by Pixel perfect - Flaticon</a>
 
 ## License
@@ -124,5 +142,5 @@ SOFTWARE.
 ```
 
 [docker]: https://www.docker.com/
-[traefik]: https://doc.traefik.io/traefik/
+[traefik]: https://doc.traefik.io/traefik/v3.8/
 [letsencrypt]: https://letsencrypt.org/
