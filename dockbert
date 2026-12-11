@@ -21,7 +21,10 @@ DOCKBERT_ENV=${HOME}/dockbert.env
 
 if [ -f "${DOCKBERT_ENV}" ]; then
   echo "[info] Found dockbert.env and use it ..."
-  source ${DOCKBERT_ENV}
+  # export all variables, so docker-compose can see them
+  set -a
+  source "${DOCKBERT_ENV}"
+  set +a
 fi
 
 
