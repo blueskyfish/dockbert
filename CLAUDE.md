@@ -36,3 +36,5 @@ Verifying a change (from `docs/letsencrypt-setup.md`): `curl -I http://$DOCKBERT
 ## Git conventions
 
 Commit messages must follow [Conventional Commits](https://www.conventionalcommits.org/) (`type(scope): summary`, e.g. `feat(traefik): …`, `fix(script): …`, `docs: …`, `chore: …`); mark breaking changes with `!` and a `BREAKING CHANGE:` footer. Work happens on a branch (e.g. `feature/<topic>`), not directly on `main`.
+
+This is enforced by a commitlint `commit-msg` hook in `.githooks/` (config: `commitlint.config.mjs`, `@commitlint/config-conventional`). `npm install` installs commitlint and sets `core.hooksPath` via the `prepare` script. Check a range with `npx commitlint --from main --to HEAD`. Node is dev tooling only; the server needs none of it.
