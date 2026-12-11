@@ -18,6 +18,22 @@ Offizielle Quellen: [Migration Guide v3.8](https://doc.traefik.io/traefik/v3.8/m
 - `version:` Top-Level-Element ist in der [Compose-Spec](https://compose-spec.io/) obsolet → entfernt.
 - Legacy-Binary `docker-compose` → Compose-Plugin `docker compose` (Standard heute; im Script `dockbert` noch legacy — optionaler Folge-Task).
 
+## Umbenennung von Netzwerk und Container
+
+Netzwerk `dockbert-net` → `dockbert_net`, Standard-Containername `dockbert-traefik` → `dockbert_traefik`. Bestehende Hosts vor dem ersten Start mit v3 migrieren:
+
+```shell
+$ dockbert stop
+$ docker network create dockbert_net
+# In den Compose-Dateien aller Apps hinter Traefik das externe Netzwerk
+# von dockbert-net auf dockbert_net umstellen und die Apps neu starten.
+$ dockbert start
+# Wenn keine App mehr daran hängt:
+$ docker network rm dockbert-net
+```
+
+Apps, die noch an `dockbert-net` hängen, sind über Traefik nicht mehr erreichbar (404/502), weil `--providers.docker.network=dockbert_net` gesetzt ist.
+
 ## Verschlüsselung (Let's Encrypt)
 
 - ACME-Resolver-Konzept ist unverändert geblieben (`certificatesresolvers.<name>.acme.*`); `acme.json`-Struktur ist **abwärtskompatibel** — bestehender Speicher kann weiterverwendet werden.
