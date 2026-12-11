@@ -121,7 +121,7 @@ Detailed documentation is located in the [docs](docs/) folder:
 ## License
 
 ```text
-Copyright 2022 - 2024 Blueskyfish
+Copyright 2022 - Heute Blueskyfish
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
