@@ -131,7 +131,7 @@ $ npm install
 ## License
 
 ```text
-Copyright 2022 - Heute Blueskyfish
+Copyright 2022 - 2026 Blueskyfish
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
