@@ -46,7 +46,7 @@ Starten und prüfen:
 $ dockbert debug
 # Erwartung im Log: Zertifikat von "(STAGING) Let's Encrypt" ausgestellt
 $ curl -vI https://${DOCKBERT_DOMAIN} 2>&1 | grep -i issuer
-$ curl -I http://${DOCKBERT_DOMAIN}     # muss 308 Redirect nach https:// liefern
+$ curl -I http://${DOCKBERT_DOMAIN}     # muss 308 Redirect nach https:// liefern (HEAD; ein GET bekommt 301)
 ```
 
 ## 4. Produktion
@@ -54,7 +54,7 @@ $ curl -I http://${DOCKBERT_DOMAIN}     # muss 308 Redirect nach https:// liefer
 Staging-Zeile wieder auskommentieren und neu starten. Das Produktionszertifikat wird automatisch ausgestellt und von Traefik fortlaufend **vor Ablauf erneuert** (Let's-Encrypt-Zertifikate laufen nach 90 Tagen ab; Traefik erneuert eigenständig im Hintergrund).
 Quelle: [Traefik ACME-Doku](https://doc.traefik.io/traefik/https/acme/) · [Let's Encrypt Zertifikatslaufzeit](https://letsencrypt.org/docs/glossary/)
 
-Der permanente Redirect (`http` → `https`, 308) ist im Compose-File fest konfiguriert — Port 80 bleibt dadurch nur für Klartext-Anfragen offen, die Traefik umleitet oder (für die ACME-Challenge) selbst beantwortet.
+Der permanente Redirect (`http` → `https`, 301 bei GET, 308 bei anderen Methoden) ist im Compose-File fest konfiguriert — Port 80 bleibt dadurch nur für Klartext-Anfragen offen, die Traefik umleitet oder (für die ACME-Challenge) selbst beantwortet.
 
 ## 5. Zertifikatslaufzeiten: Was ändert sich bei Let's Encrypt?
 

@@ -25,7 +25,7 @@ services:
       - "--providers.docker.exposedbydefault=false"
       - "--providers.docker.network=dockbert_net"
       - "--entrypoints.web.address=:80"
-      # Globaler Permanent-Redirect (308) auf HTTPS
+      # Globaler Permanent-Redirect auf HTTPS (GET: 301, andere Methoden inkl. HEAD: 308)
       - "--entrypoints.web.http.redirections.entrypoint.to=websecure"
       - "--entrypoints.web.http.redirections.entrypoint.scheme=https"
       - "--entrypoints.web.http.redirections.entrypoint.permanent=true"
@@ -108,7 +108,7 @@ Details zur Einrichtung: [`docs/letsencrypt-setup.md`](letsencrypt-setup.md)
 | Flag | Zweck |
 |---|---|
 | `--providers.docker.network=dockbert_net` | Docker-Provider prüft dieses Netz zuerst; nötig, wenn Ziel-Container in anderen Compose-Projekten laufen ([Docker-Provider](https://doc.traefik.io/traefik/reference/install-configuration/providers/docker/)) |
-| `--entrypoints.web.http.redirections.entrypoint.*` | Globaler Permanent-Redirect `web` → `websecure` (308, `https`) ([Entrypoints](https://doc.traefik.io/traefik/routing/entrypoints/)) |
+| `--entrypoints.web.http.redirections.entrypoint.*` | Globaler Permanent-Redirect `web` → `websecure` (301 bei GET, 308 bei anderen Methoden, `https`) ([Entrypoints](https://doc.traefik.io/traefik/routing/entrypoints/)) |
 | `--api.insecure=false` + Dashboard-Router | Dashboard nur über gesicherten Router mit TLS und BasicAuth, nie direkt exponiert ([API-Sicherheit](https://doc.traefik.io/traefik/operations/api/)) |
 | `--certificatesresolvers.myresolver.acme.*` | ACME-Resolver mit HTTP-01-Challenge auf EntryPoint `web` ([ACME](https://doc.traefik.io/traefik/https/acme/)) |
 | `--global.checknewversion=false` | Keine Versionsprüfung beim Start und danach; Traefik nimmt keinen Kontakt zu traefik.io auf. Updates erfolgen gezielt über den Image-Tag |
