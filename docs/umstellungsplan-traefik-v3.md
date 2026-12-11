@@ -33,7 +33,7 @@ Das Repository besteht aus:
 | `--entryPoints` / `--certificatesResolvers...` | `--entrypoints` / `--certificatesresolvers...` | Traefik parst Flags case-insensitiv (aktuelle Doku zeigt teils weiterhin CamelCase), aber die kanonische CLI-Referenz ist kleingeschrieben — wir richten uns konsistent danach. [CLI-Referenz](https://doc.traefik.io/traefik/v3.8/reference/static-configuration/cli/) |
 | `--pilot.dashboard=false` | (entfällt) | `pilot` wurde aus v3 entfernt; nicht unterstützte statische Optionen verhindern den Start. [Migration Guide v3.8](https://doc.traefik.io/traefik/v3.8/migrate/v3/) |
 | `--api.debug=true` | (entfällt, nur temporär zur Diagnose) | Debug-Endpunkte schließen; Minimierung der Angriffsfläche. [API-Doku](https://doc.traefik.io/traefik/operations/api/) |
-| (kein Redirect) | `--entrypoints.web.http.redirections.entrypoint.{to,scheme,permanent}` | Globaler HTTP→HTTPS-Redirect (308 Permanent) direkt am EntryPoint statt über eine Middleware. [Entrypoints-Doku](https://doc.traefik.io/traefik/routing/entrypoints/) |
+| (kein Redirect) | `--entrypoints.web.http.redirections.entrypoint.{to,scheme,permanent}` | Globaler permanenter HTTP→HTTPS-Redirect (301 bei GET, 308 bei anderen Methoden) direkt am EntryPoint statt über eine Middleware. [Entrypoints-Doku](https://doc.traefik.io/traefik/routing/entrypoints/) |
 | (nichts) | `--providers.docker.network=dockbert_net` | Explizites Netzwerk, damit auch Containers aus anderen Compose-Projekten am richtigen Netz gefunden werden. [Docker-Provider-Doku](https://doc.traefik.io/traefik/reference/install-configuration/providers/docker/) |
 | `--global.sendAnonymousUsage=false` | unverändert (kleingeschrieben) | bleibt gültig in v3. [CLI-Referenz](https://doc.traefik.io/traefik/v3.8/reference/static-configuration/cli/) |
 
@@ -52,7 +52,7 @@ Nicht nötig: `--core.defaultRuleSyntax=v2` bzw. `-v3` — die Router-Regeln im 
 2. Feature-Branch `feature/traefik-v3`; `docker-compose.yml` auf `traefik:v3.8.2` und die Flags gemäß Abschnitt 3 umstellen (Referenz siehe `docs/traefik-v3-compose-reference.md`).
 3. `readme.md` anpassen (v3-Abschnitte, Verweis auf `docs/`; die Staging-CA wird über die auskommentierte `caserver`-Zeile aktiviert).
 4. **Test mit Staging-CA**: `--certificatesresolvers.myresolver.acme.caserver` auf die [Staging-URL](https://letsencrypt.org/docs/staging-environment/) setzen, `dockbert debug`, Logs prüfen (keine obsolete-Flag-Warnungen, ACME-Issuance erfolgreich), Dashboard via `https://…/dashboard/` testen.
-5. Redirect prüfen: `curl -I http://<domain>` muss `308 Permanent Redirect` nach `https://` liefern. Quelle: [Entrypoints-Doku](https://doc.traefik.io/traefik/routing/entrypoints/)
+5. Redirect prüfen: `curl -I http://<domain>` muss `308 Permanent Redirect` nach `https://` liefern (`-I` sendet HEAD; ein GET bekommt `301`). Quelle: [Entrypoints-Doku](https://doc.traefik.io/traefik/routing/entrypoints/)
 6. Staging-CA entfernen → produktives Zertifikat wird automatisch ausgestellt und fortlaufend erneuert ([Renewal](https://doc.traefik.io/traefik/https/acme/)).
 7. Migration auf produktivem Host im Wartungsfenster: `dockbert stop`, compose austauschen, `dockbert start`; Logs beobachten.
 8. **Rollback**: falls Probleme — alte `docker-compose.yml` aus dem Branch/Backup wiederherstellen, `acme.json` bleibt verwendbar (Struktur ist identisch geblieben).

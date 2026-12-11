@@ -16,7 +16,7 @@ services:
       - "--providers.docker.exposedbydefault=false"
       - "--providers.docker.network=dockbert_net"
       - "--entrypoints.web.address=:80"
-      # Globaler Permanent-Redirect (308) auf HTTPS
+      # Globaler Permanent-Redirect auf HTTPS (GET: 301, andere Methoden inkl. HEAD: 308)
       - "--entrypoints.web.http.redirections.entrypoint.to=websecure"
       - "--entrypoints.web.http.redirections.entrypoint.scheme=https"
       - "--entrypoints.web.http.redirections.entrypoint.permanent=true"

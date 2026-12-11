@@ -37,7 +37,7 @@ Apps, die noch an `dockbert-net` hängen, sind über Traefik nicht mehr erreichb
 ## Verschlüsselung (Let's Encrypt)
 
 - ACME-Resolver-Konzept ist unverändert geblieben (`certificatesresolvers.<name>.acme.*`); `acme.json`-Struktur ist **abwärtskompatibel** — bestehender Speicher kann weiterverwendet werden.
-- Weiterhin HTTP-01-Challenge auf Port 80; ergänzt durch globalen 308-Redirect auf HTTPS.
+- Weiterhin HTTP-01-Challenge auf Port 80; ergänzt durch globalen Permanent-Redirect auf HTTPS (301 bei GET, 308 bei anderen Methoden).
 - `acme.json` benötigt Rechte `600` ([ACME-Doku](https://doc.traefik.io/traefik/https/acme/)).
 - Erst Staging-CA ([Staging-Umgebung](https://letsencrypt.org/docs/staging-environment/)), dann Produktion ([Rate Limits](https://letsencrypt.org/docs/rate-limits/)).
 
