@@ -50,7 +50,7 @@ Nicht nötig: `--core.defaultRuleSyntax=v2` bzw. `-v3` — die Router-Regeln im 
 
 1. **Backup** des laufenden Setups und der `acme.json` (bei Verlust müssen alle Zertifikate neu ausgestellt werden).
 2. Feature-Branch `feature/traefik-v3`; `docker-compose.yml` auf `traefik:v3.8.2` und die Flags gemäß Abschnitt 3 umstellen (Referenz siehe `docs/traefik-v3-compose-reference.md`).
-3. `readme.md` anpassen (v3-Abschnitte, neue Env-Variable `DOCKBERT_ACME_CASERVER`, Verweis auf `docs/`).
+3. `readme.md` anpassen (v3-Abschnitte, Verweis auf `docs/`; die Staging-CA wird über die auskommentierte `caserver`-Zeile aktiviert).
 4. **Test mit Staging-CA**: `--certificatesresolvers.myresolver.acme.caserver` auf die [Staging-URL](https://letsencrypt.org/docs/staging-environment/) setzen, `dockbert debug`, Logs prüfen (keine obsolete-Flag-Warnungen, ACME-Issuance erfolgreich), Dashboard via `https://…/dashboard/` testen.
 5. Redirect prüfen: `curl -I http://<domain>` muss `308 Permanent Redirect` nach `https://` liefern. Quelle: [Entrypoints-Doku](https://doc.traefik.io/traefik/routing/entrypoints/)
 6. Staging-CA entfernen → produktives Zertifikat wird automatisch ausgestellt und fortlaufend erneuert ([Renewal](https://doc.traefik.io/traefik/https/acme/)).

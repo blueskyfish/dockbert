@@ -19,7 +19,7 @@
 ## Requirement
 
 - A linux server (e.g Debian or Ubuntu)
-- [Docker CE][docker] installed in the server
+- [Docker CE][docker] with the Compose plugin (`docker compose`) installed in the server
 - User are able to run docker commands
 - The Apache utils and program `htpasswd` for generates the basic auth
 
@@ -79,7 +79,7 @@ $ dockbert stop
 The user file `${HOME}/etc/users.passwd`.
 
 ```shell
-$ htpasswd -cb ${HOME}/etc/users.passwd sarah password
+$ htpasswd -cB ${HOME}/etc/users.passwd sarah   # prompts for the password (bcrypt)
 ```
 
 ## Let's Encrypt
