@@ -35,9 +35,9 @@ services:
       - "--global.sendanonymoususage=false"
       # Keine Versionsprüfung (kein Kontakt zu Traefik beim Start)
       - "--global.checknewversion=false"
-      # Header-Aliase (z. B. X_Forwarded_For, X.Forwarded.For) entfernen, damit
-      # PHP/CGI/WSGI-Backends keine von Traefik gesetzten Header untergeschoben bekommen
-      - "--global.aliasheadersstrategy=delete"
+      # Anfragen mit Header-Aliasen (z. B. X_Forwarded_For, X.Forwarded.For) mit 400 abweisen,
+      # damit PHP/CGI/WSGI-Backends keine von Traefik gesetzten Header untergeschoben bekommen
+      - "--global.aliasheadersstrategy=reject"
       - "--certificatesresolvers.myresolver.acme.email=${DOCKBERT_ACME_EMAIL}"
       - "--certificatesresolvers.myresolver.acme.storage=/etc/traefik/acme/acme.json"
       # Zum Testen gegen die Let's-Encrypt-Staging-CA aktivieren (siehe docs/letsencrypt-setup.md):
@@ -112,7 +112,7 @@ Details zur Einrichtung: [`docs/letsencrypt-setup.md`](letsencrypt-setup.md)
 | `--api.insecure=false` + Dashboard-Router | Dashboard nur über gesicherten Router mit TLS und BasicAuth, nie direkt exponiert ([API-Sicherheit](https://doc.traefik.io/traefik/operations/api/)) |
 | `--certificatesresolvers.myresolver.acme.*` | ACME-Resolver mit HTTP-01-Challenge auf EntryPoint `web` ([ACME](https://doc.traefik.io/traefik/https/acme/)) |
 | `--global.checknewversion=false` | Keine Versionsprüfung beim Start und danach; Traefik nimmt keinen Kontakt zu traefik.io auf. Updates erfolgen gezielt über den Image-Tag |
-| `--global.aliasheadersstrategy=delete` | Entfernt auf allen Entrypoints Header, deren Name einen anderen Header nachahmt (`X_Forwarded_For`, `X.Real.Ip`). PHP, CGI und WSGI machen aus `-`, `_` und `.` denselben Variablennamen; ohne diese Option könnte ein Client so von Traefik gesetzte Header wie `X-Forwarded-For` überschreiben. `reject` würde solche Anfragen stattdessen mit 400 abweisen |
+| `--global.aliasheadersstrategy=reject` | Weist auf allen Entrypoints Anfragen mit `400 Bad Request` ab, wenn ein Header-Name einen anderen Header nachahmt (`X_Forwarded_For`, `X.Real.Ip`). PHP, CGI und WSGI machen aus `-`, `_` und `.` denselben Variablennamen; ohne diese Option könnte ein Client so von Traefik gesetzte Header wie `X-Forwarded-For` überschreiben. `delete` würde nur den Header entfernen und die Anfrage durchlassen; `reject` kann ältere Clients aussperren, die Header mit Unterstrich senden |
 
 ## Entfallen gegenüber v2
 

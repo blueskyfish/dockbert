@@ -26,9 +26,9 @@ services:
       - "--global.sendanonymoususage=false"
       # Keine Versionsprüfung (kein Kontakt zu Traefik beim Start)
       - "--global.checknewversion=false"
-      # Header-Aliase (z. B. X_Forwarded_For, X.Forwarded.For) entfernen, damit
-      # PHP/CGI/WSGI-Backends keine von Traefik gesetzten Header untergeschoben bekommen
-      - "--global.aliasheadersstrategy=delete"
+      # Anfragen mit Header-Aliasen (z. B. X_Forwarded_For, X.Forwarded.For) mit 400 abweisen,
+      # damit PHP/CGI/WSGI-Backends keine von Traefik gesetzten Header untergeschoben bekommen
+      - "--global.aliasheadersstrategy=reject"
       - "--certificatesresolvers.myresolver.acme.email=${DOCKBERT_ACME_EMAIL}"
       - "--certificatesresolvers.myresolver.acme.storage=/etc/traefik/acme/acme.json"
       # Zum Testen gegen die Let's-Encrypt-Staging-CA aktivieren (siehe docs/letsencrypt-setup.md):
