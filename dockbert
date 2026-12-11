@@ -21,7 +21,7 @@ DOCKBERT_ENV=${HOME}/dockbert.env
 
 if [ -f "${DOCKBERT_ENV}" ]; then
   echo "[info] Found dockbert.env and use it ..."
-  # export all variables, so docker-compose can see them
+  # export all variables, so docker compose can see them
   set -a
   source "${DOCKBERT_ENV}"
   set +a
@@ -56,15 +56,15 @@ fi
 case $COMMAND in
   'debug')
     echo "[info] start the dockbert traefik. Stop with Crl+C"
-    docker-compose up
+    docker compose up
     ;;
   'start')
     echo "[info] start dockbert traefik in background"
-    docker-compose up -d
+    docker compose up -d
     ;;
   'stop')
     echo "[info] stop the dockbert traefik"
-    docker-compose down
+    docker compose down
     ;;
   'help')
     echo ''
@@ -76,5 +76,9 @@ case $COMMAND in
     echo '  "start"   start the dockbert traefik in the background'
     echo '  "stop"    stop the dockbert traefik'
     echo '  "debug"   start the dockbert traefik. Stop with Crl+C'
+    ;;
+  *)
+    echo "[Error] unknown command '${COMMAND}'. Use 'dockbert help' for usage."
+    exit 1
     ;;
 esac

@@ -10,12 +10,12 @@ Dockbert is a single-container Traefik edge router (pinned image `traefik:v3.8.2
 
 ```shell
 docker network create dockbert_net   # one-time; the network is declared `external: true`
-./dockbert help                      # usage (skips the env check)
-./dockbert debug                     # docker-compose up (foreground, Ctrl+C to stop)
-./dockbert start                     # docker-compose up -d
-./dockbert stop                      # docker-compose down
+./dockbert help                      # usage (skips the env check; unknown commands exit 1)
+./dockbert debug                     # docker compose up (foreground, Ctrl+C to stop)
+./dockbert start                     # docker compose up -d
+./dockbert stop                      # docker compose down
 docker logs -f dockbert_traefik      # follow logs
-docker-compose config                # validate compose file / env substitution without starting
+docker compose config                # validate compose file / env substitution without starting
 ```
 
 Verifying a change (from `docs/letsencrypt-setup.md`): `curl -I http://$DOCKBERT_DOMAIN` must return a 308 redirect to https; `curl -vI https://$DOCKBERT_DOMAIN 2>&1 | grep -i issuer` shows the certificate issuer.
@@ -27,7 +27,7 @@ Verifying a change (from `docs/letsencrypt-setup.md`): `curl -I http://$DOCKBERT
 - **Entrypoints:** `web` (:80) globally redirects to `websecure` (:443) with a permanent 308; port 80 must stay open for the ACME HTTP-01 challenge.
 - **Certificates:** resolver name `myresolver`, stored in `${DOCKBERT_ACME_PATH}/acme.json` (must be mode `600`). The Let's Encrypt staging `caserver` line and the future `certificatesDuration` values (1536 from 2027-02-10, 1080 from 2028-02-16) are kept as commented-out flags in the compose file; see `docs/letsencrypt-setup.md` §5.
 - **Dashboard:** exposed only via a labelled router on `Host(DOCKBERT_DOMAIN)` with `/api` or `/dashboard` paths, TLS and a BasicAuth middleware reading the htpasswd file mounted at `/etc/users.passwd`. `--api.insecure=false` must stay.
-- **Other services** are routed by joining the external `dockbert_net` network and setting `traefik.enable=true` labels (`exposedByDefault=false`, `providers.docker.network=dockbert_net`).
+- **Other services** are routed by joining the external `dockbert_net` network and setting `traefik.enable=true` labels (`exposedbydefault=false`, `providers.docker.network=dockbert_net`).
 
 ## Keep in sync
 
@@ -36,7 +36,3 @@ Verifying a change (from `docs/letsencrypt-setup.md`): `curl -I http://$DOCKBERT
 ## Git conventions
 
 Commit messages must follow [Conventional Commits](https://www.conventionalcommits.org/) (`type(scope): summary`, e.g. `feat(traefik): …`, `fix(script): …`, `docs: …`, `chore: …`); mark breaking changes with `!` and a `BREAKING CHANGE:` footer. Work happens on a branch (e.g. `feature/<topic>`), not directly on `main`.
-
-## Known follow-up
-
-The script still calls the legacy `docker-compose` binary; switching to the `docker compose` plugin is noted as an optional task in `docs/umstellungsplan-traefik-v3.md`.
