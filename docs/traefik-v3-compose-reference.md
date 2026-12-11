@@ -1,6 +1,6 @@
 # Dockbert – Traefik v3 Compose-Referenz
 
-Geprinntes Image: **`traefik:v3.8.2`** ([Traefik Releases](https://github.com/traefik/traefik/releases/latest), [Docker Hub](https://hub.docker.com/_/traefik))
+Gepinntes Image: **`traefik:v3.8.2`** ([Traefik Releases](https://github.com/traefik/traefik/releases/latest), [Docker Hub](https://hub.docker.com/_/traefik))
 
 Das produktive `docker-compose.yml` im Repo-Root entspricht exakt dieser Referenz.
 
@@ -22,7 +22,7 @@ services:
       - "--log.level=INFO"
       - "--log.format=common"
       - "--providers.docker=true"
-      - "--providers.docker.exposedByDefault=false"
+      - "--providers.docker.exposedbydefault=false"
       - "--providers.docker.network=dockbert_net"
       - "--entrypoints.web.address=:80"
       # Globaler Permanent-Redirect (308) auf HTTPS
@@ -41,11 +41,11 @@ services:
       - "--certificatesresolvers.myresolver.acme.httpchallenge.entrypoint=web"
       # Zertifikatslaufzeit (Stunden) für das Renewal-Fenster.
       # Default: 2160 (90 Tage). Wird ab 10.02.2027 (64 Tage) bzw. 16.02.2028 (45 Tage) angepasst:
-      # siehe letsencrypt-setup.md, Abschnitt 5.
+      # siehe docs/letsencrypt-setup.md, Abschnitt 5.
       # Ab 10.02.2027:
-      # - "--certificatesresolvers.myresolver.acme.certificatesDuration=1536"
+      # - "--certificatesresolvers.myresolver.acme.certificatesduration=1536"
       # Ab 16.02.2028:
-      # - "--certificatesresolvers.myresolver.acme.certificatesDuration=1080"
+      # - "--certificatesresolvers.myresolver.acme.certificatesduration=1080"
     labels:
       # Dashboard
       - "traefik.enable=true"
@@ -65,6 +65,20 @@ services:
       - "/var/run/docker.sock:/var/run/docker.sock:ro"
     networks:
       - dockbert_net
+
+
+#
+# Networks
+#
+# - dockbert_net: Listen for the traefik edge router
+#
+# Command:
+#   docker network create dockbert_net
+#   docker network ls
+# Output
+# NETWORK ID     NAME           DRIVER    SCOPE
+# xxxxxxxxxxxx   dockbert_net   bridge    local
+#
 
 networks:
   dockbert_net:
