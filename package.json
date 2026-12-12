@@ -1,5 +1,6 @@
 {
-  "name": "dockbert",
+  "name": "@blueskyfish/dockbert",
+  "version": "3.0.0",
   "private": true,
   "description": "Dev tooling only (commitlint); not needed to run dockbert",
   "scripts": {
