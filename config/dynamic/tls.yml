@@ -13,6 +13,8 @@ tls:
         - X25519MLKEM768
         - X25519
         - CurveP256
+        - CurveP384
+        - CurveP521
 
     # Nur TLS 1.3 mit Post-Quanten-Schlüsselaustausch.
     # Dashboard; Apps per Label "traefik.http.routers.<name>.tls.options=pqonly@file".
