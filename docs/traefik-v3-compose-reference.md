@@ -24,6 +24,8 @@ services:
       - "--providers.docker=true"
       - "--providers.docker.exposedbydefault=false"
       - "--providers.docker.network=dockbert_net"
+      # Dynamische Konfiguration (TLS-Optionen), siehe config/dynamic/
+      - "--providers.file.directory=/etc/traefik/dynamic"
       - "--entrypoints.web.address=:80"
       # Globaler Permanent-Redirect auf HTTPS (GET: 301, andere Methoden inkl. HEAD: 308)
       - "--entrypoints.web.http.redirections.entrypoint.to=websecure"
@@ -61,12 +63,15 @@ services:
       - "traefik.http.routers.dashboard.service=api@internal"
       - "traefik.http.routers.dashboard.middlewares=auth"
       - "traefik.http.middlewares.auth.basicauth.usersfile=/etc/users.passwd"
+      # Nur Post-Quanten-TLS fürs Dashboard (TLS-Optionen in config/dynamic/tls.yml)
+      - "traefik.http.routers.dashboard.tls.options=pqonly@file"
     ports:
       - "80:80"
       - "443:443"
     volumes:
       - "${DOCKBERT_USERS_FILE}:/etc/users.passwd"
       - "${DOCKBERT_ACME_PATH}:/etc/traefik/acme"
+      - "./config/dynamic:/etc/traefik/dynamic:ro"
       - "/var/run/docker.sock:/var/run/docker.sock:ro"
     networks:
       - dockbert_net
@@ -125,3 +130,28 @@ Details zur Einrichtung: [`docs/letsencrypt-setup.md`](letsencrypt-setup.md)
 ## TLS-Standards
 
 Traefik v3 verhandelt standardmäßig mindestens TLS 1.2 und moderne Cipher-Suites; die TLS-Defaults sind in der [TLS-Dokumentation](https://doc.traefik.io/traefik/https/tls/) beschrieben. TLS 1.0/1.1 sind seit 2021 offiziell deprecated ([RFC 8996](https://datatracker.ietf.org/doc/html/rfc8996)) — sie können über dynamische TLS-Options zusätzlich explizit unterbunden werden, der Default genügt hier.
+
+## Post-Quanten-TLS
+
+Die TLS-Optionen stehen in [`config/dynamic/tls.yml`](../config/dynamic/tls.yml). Traefik liest sie über den File-Provider (`--providers.file.directory`), das Verzeichnis ist schreibgeschützt eingebunden. Über Docker-Labels lassen sich TLS-Optionen nicht definieren: Ein Router mit `tls.options=…@docker` meldet `unknown TLS options` und ist nicht erreichbar.
+
+| TLS-Option | Gilt für | Schlüsselaustausch |
+|---|---|---|
+| `default` | alle Router ohne eigene Option (Apps) | bevorzugt `X25519MLKEM768` (hybrid, post-quanten-sicher), Rückfall auf `X25519` und `CurveP256`; TLS 1.2 bleibt erlaubt |
+| `pqonly` | Dashboard; Apps per Label `traefik.http.routers.<name>.tls.options=pqonly@file` | nur TLS 1.3 mit `X25519MLKEM768`, `SecP256r1MLKEM768` oder `SecP384r1MLKEM1024` |
+
+Hintergrund: Ein klassischer Schlüsselaustausch kann heute aufgezeichnet und später mit einem Quantencomputer entschlüsselt werden („harvest now, decrypt later“). Die hybriden Verfahren kombinieren X25519 bzw. ECDH mit ML-KEM und bleiben sicher, solange einer der beiden Teile hält.
+
+- Die Warnung `TLS options "default" … not post-quantum` bleibt absichtlich bestehen, weil `default` ältere Clients zulässt. Clients mit ML-KEM-Unterstützung (aktuelle Browser, OpenSSL ≥ 3.5) handeln trotzdem `X25519MLKEM768` aus.
+- Die Warnung `Servers transport "default@internal"` betrifft nur Verbindungen von Traefik zu Backends über HTTPS; Apps, die im Netz `dockbert_net` per HTTP angesprochen werden, sind nicht betroffen.
+- Clients ohne ML-KEM-Unterstützung erreichen Router mit `pqonly` nicht (Handshake-Fehler).
+- Die Option wird per SNI gewählt: Teilen sich mehrere Router einen Host, müssen sie dieselbe TLS-Option verwenden.
+
+Prüfen (OpenSSL ≥ 3.5, z. B. Image `alpine/openssl`):
+
+```shell
+$ openssl s_client -connect ${DOCKBERT_DOMAIN}:443 -servername ${DOCKBERT_DOMAIN} </dev/null 2>&1 | grep -i 'group'
+# Erwartung: Negotiated TLS1.3 group: X25519MLKEM768
+$ openssl s_client -connect ${DOCKBERT_DOMAIN}:443 -servername ${DOCKBERT_DOMAIN} -groups X25519 </dev/null
+# Dashboard-Host: muss mit "handshake failure" scheitern
+```
