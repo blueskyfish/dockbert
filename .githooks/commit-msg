@@ -3,9 +3,34 @@
 # Check the commit message against Conventional Commits (commitlint).
 # Enable once per clone with: npm install
 #
-if [ ! -x node_modules/.bin/commitlint ]; then
-  echo "[commit-msg] commitlint is not installed. Run 'npm install' first." >&2
+# Looks for commitlint in the current worktree first, then in the main
+# worktree, so additional git worktrees work without their own npm install.
+#
+TOPLEVEL=$(git rev-parse --show-toplevel)
+COMMON_DIR=$(cd "$(git rev-parse --git-common-dir)" && pwd)
+
+COMMITLINT=""
+for DIR in "${TOPLEVEL}" "$(dirname "${COMMON_DIR}")"; do
+  if [ -x "${DIR}/node_modules/.bin/commitlint" ]; then
+    COMMITLINT="${DIR}/node_modules/.bin/commitlint"
+    break
+  fi
+done
+
+if [ -z "${COMMITLINT}" ]; then
+  echo "[commit-msg] commitlint is not installed. Run 'npm install' in ${TOPLEVEL}." >&2
+  exit 1
+fi
+if ! command -v node >/dev/null 2>&1; then
+  echo "[commit-msg] 'node' is not in the PATH (needed by commitlint). Add Node.js to the PATH of this git client." >&2
   exit 1
 fi
 
-exec node_modules/.bin/commitlint --edit "$1"
+# Absolute path of the message file, then run from the directory that holds
+# node_modules, so the config and its "extends" resolve there.
+case "$1" in
+  /*) MSG_FILE="$1" ;;
+  *)  MSG_FILE="$(pwd)/$1" ;;
+esac
+cd "$(dirname "${COMMITLINT}")/../.." || exit 1
+exec "${COMMITLINT}" --edit "${MSG_FILE}"
