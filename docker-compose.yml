@@ -37,12 +37,11 @@ services:
       # - "--certificatesresolvers.myresolver.acme.caserver=https://acme-staging-v02.api.letsencrypt.org/directory"
       - "--certificatesresolvers.myresolver.acme.httpchallenge=true"
       - "--certificatesresolvers.myresolver.acme.httpchallenge.entrypoint=web"
-      # Zertifikatslaufzeit (Stunden) für das Renewal-Fenster.
-      # Default: 2160 (90 Tage). Wird ab 10.02.2027 (64 Tage) bzw. 16.02.2028 (45 Tage) angepasst:
-      # siehe docs/letsencrypt-setup.md, Abschnitt 5.
-      # Ab 10.02.2027:
+      # Zertifikatslaufzeit (Stunden), bestimmt wie früh Traefik erneuert.
+      # Default 2160 (90 Tage): Erneuerung 30 Tage vor Ablauf; passt auch für die kürzeren
+      # Zertifikate ab 10.02.2027 (64 Tage) bzw. 16.02.2028 (45 Tage).
+      # Optional, dann nur noch 10 Tage vor Ablauf (siehe docs/letsencrypt-setup.md, Abschnitt 5):
       # - "--certificatesresolvers.myresolver.acme.certificatesduration=1536"
-      # Ab 16.02.2028:
       # - "--certificatesresolvers.myresolver.acme.certificatesduration=1080"
     labels:
       # Dashboard

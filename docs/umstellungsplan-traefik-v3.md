@@ -58,7 +58,7 @@ Nicht nötig: `--core.defaultRuleSyntax=v2` bzw. `-v3` — die Router-Regeln im 
 8. **Rollback**: falls Probleme — alte `docker-compose.yml` aus dem Branch/Backup wiederherstellen, `acme.json` bleibt verwendbar (Struktur ist identisch geblieben).
 9. Feature-Branch mergen, Backup nach 30 Tagen entfernen.
 
-Optional (separater Task): das Script `dockbert` vom legacy-Binary `docker-compose` auf das Compose-Plugin `docker compose` umstellen (v2-Syntax des Plugins ist heute Standard). Quelle: [Docker Compose Docs](https://docs.docker.com/compose/)
+Erledigt (ursprünglich optional): Das Script `dockbert` nutzt jetzt das Compose-Plugin `docker compose` statt des legacy-Binarys `docker-compose`. Quelle: [Docker Compose Docs](https://docs.docker.com/compose/)
 
 ## 6. Dokumentation im Ordner `docs/`
 

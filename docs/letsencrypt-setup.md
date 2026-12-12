@@ -22,7 +22,7 @@ $ htpasswd -cB ${HOME}/etc/users.passwd sarah   # fragt das Passwort ab (bcrypt)
 ## 2. Umgebungsvariablen (`dockbert.env`)
 
 ```ini
-DOCKBERT_DOMAIN=traefik.example.org
+DOCKBERT_DOMAIN=traefik.example.org   # eigener Host nur für das Dashboard
 DOCKBERT_USERS_FILE=${HOME}/etc/users.passwd
 DOCKBERT_ACME_EMAIL=sarah@example.org
 DOCKBERT_ACME_PATH=${HOME}/etc/traefik/acme
@@ -68,21 +68,24 @@ Let's Encrypt verkürzt die Standard-Zertifikatslaufzeit schrittweise (Roadmap, 
 | **16. Feb. 2028** | Produktions-CA stellt standardmäßig **45-Tage**-Zertifikate aus; Authorization-Reuse sinkt auf 7 Stunden |
 | März 2029 | CA/Browser-Forum: Branch-Maximum 47 Tage |
 
-**Auswirkung auf die Traefik-Konfiguration:** Traefik berechnet das Renewal-Fenster aus der Option `certificatesDuration` (Stunden), Default `2160` = 90 Tage ([Traefik ACME-Doku](https://doc.traefik.io/traefik/https/acme/)). Solange die tatsächliche Laufzeit von der konfigurierten Dauer abweicht, stimmt das Renewal-Fenster nicht mehr — bei stark abweichenden Laufzeiten (z. B. Profil `shortlived`) kann Traefik sogar bei jedem Neustart neu ausstellen (Praxisbericht: [jacar.es](https://jacar.es/en/lets-encrypt-45-day-certificates-acme-profiles)).
+**Auswirkung auf die Traefik-Konfiguration:** Traefik leitet aus der Option `certificatesduration` (Stunden, Default `2160` = 90 Tage) ab, wie früh es vor Ablauf erneuert: ab 90 Tagen 30 Tage vorher (Prüfung täglich), ab 30 Tagen 10 Tage vorher (alle 12 Stunden), ab 6 Tagen 2 Tage vorher (alle 2 Stunden). Quelle: `getCertificateRenewDurations` in [`pkg/provider/acme/provider.go`](https://github.com/traefik/traefik/blob/v3.8/pkg/provider/acme/provider.go) (v3.8).
 
-**Zu spielende Änderungen** (jeweils ein Flag in `docker-compose.yml`):
+Mit dem Default funktionieren auch die kürzeren Zertifikate: Traefik erneuert, sobald weniger als 30 Tage übrig sind — bei 64 Tagen nach etwa 34 Tagen, bei 45 Tagen nach etwa 15 Tagen. Das ist **mehr** Puffer als mit `1536` oder `1080` (dann nur 10 Tage vor Ablauf), kostet nur häufigere Ausstellungen. Ein Problem wird der Default erst bei Laufzeiten unter 30 Tagen (z. B. Profil `shortlived`, 6 Tage): Dann ist jedes neue Zertifikat sofort „fällig“, und Traefik stellt ständig neu aus (Praxisbericht: [jacar.es](https://jacar.es/en/lets-encrypt-45-day-certificates-acme-profiles)).
 
-| Ab | Flag |
-|---|---|
-| heute bis 09. Feb. 2027 | nichts — Default `2160` (90 Tage) passt weiterhin |
-| 10. Feb. 2027 | `--certificatesresolvers.myresolver.acme.certificatesduration=1536` (64 Tage) |
-| 16. Feb. 2028 | `--certificatesresolvers.myresolver.acme.certificatesduration=1080` (45 Tage) |
+**Empfehlung:** Default `2160` beibehalten. Die Flags sind optional:
 
-Beide Flags liegen bereits auskommentiert in `docker-compose.yml` (und in der [Compose-Referenz](traefik-v3-compose-reference.md)) und müssen nur aktiviert bzw. umgestellt werden.
+| Laufzeit | Flag | Wirkung |
+|---|---|---|
+| 90 Tage (bis 09. Feb. 2027) | nichts | Erneuerung 30 Tage vor Ablauf |
+| 64 Tage (ab 10. Feb. 2027) | nichts nötig; optional `--certificatesresolvers.myresolver.acme.certificatesduration=1536` | Default: nach ~34 Tagen; mit Flag: 10 Tage vor Ablauf (weniger Ausstellungen, weniger Puffer) |
+| 45 Tage (ab 16. Feb. 2028) | nichts nötig; optional `--certificatesresolvers.myresolver.acme.certificatesduration=1080` | Default: nach ~15 Tagen; mit Flag: 10 Tage vor Ablauf |
+| 6 Tage (Profil `shortlived`) | **erforderlich:** `--certificatesresolvers.myresolver.acme.certificatesduration=144` | Erneuerung 2 Tage vor Ablauf |
+
+Die Flags für 64 und 45 Tage liegen auskommentiert in `docker-compose.yml` (und in der [Compose-Referenz](traefik-v3-compose-reference.md)).
 
 **Hinweise:**
 
-- Wer früher auf 45-Tage-Zertifikate wechseln möchte: ACME-Profil `profile=tlsserver` plus `certificatesduration=1080` setzen (Opt-in seit Mai 2026, Quellen oben).
+- Wer früher auf 45-Tage-Zertifikate wechseln möchte: ACME-Profil `tlsserver` setzen (Opt-in seit Mai 2026, Quellen oben); `certificatesduration` kann auf dem Default bleiben.
 - ARI (ACME Renewal Information), mit dem die CA das Renewal-Timing selbst vorgibt, wird von Traefik bisher nicht unterstützt — Tracking: [traefik/traefik#12461](https://github.com/traefik/traefik/issues/12461).
 - Durch die kürzeren Laufzeiten steigt die Renewal-Frequenz; die [Rate Limits](https://letsencrypt.org/docs/rate-limits/) (Renewals sind großzügig befreit) sind dafür ausgelegt, aber Renewal-Logs sollten beobachtet werden.
 
