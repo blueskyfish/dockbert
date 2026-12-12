@@ -46,12 +46,11 @@ services:
       # - "--certificatesresolvers.myresolver.acme.caserver=https://acme-staging-v02.api.letsencrypt.org/directory"
       - "--certificatesresolvers.myresolver.acme.httpchallenge=true"
       - "--certificatesresolvers.myresolver.acme.httpchallenge.entrypoint=web"
-      # Zertifikatslaufzeit (Stunden) für das Renewal-Fenster.
-      # Default: 2160 (90 Tage). Wird ab 10.02.2027 (64 Tage) bzw. 16.02.2028 (45 Tage) angepasst:
-      # siehe docs/letsencrypt-setup.md, Abschnitt 5.
-      # Ab 10.02.2027:
+      # Zertifikatslaufzeit (Stunden), bestimmt wie früh Traefik erneuert.
+      # Default 2160 (90 Tage): Erneuerung 30 Tage vor Ablauf; passt auch für die kürzeren
+      # Zertifikate ab 10.02.2027 (64 Tage) bzw. 16.02.2028 (45 Tage).
+      # Optional, dann nur noch 10 Tage vor Ablauf (siehe docs/letsencrypt-setup.md, Abschnitt 5):
       # - "--certificatesresolvers.myresolver.acme.certificatesduration=1536"
-      # Ab 16.02.2028:
       # - "--certificatesresolvers.myresolver.acme.certificatesduration=1080"
     labels:
       # Dashboard
@@ -100,7 +99,7 @@ networks:
 
 | Variable | Pflicht | Bedeutung |
 |---|---|---|
-| `DOCKBERT_DOMAIN` | ja | Domain für das Dashboard (Router-Regel und Zertifikat) |
+| `DOCKBERT_DOMAIN` | ja | Domain für das Dashboard (Router-Regel und Zertifikat). Eigener Host ohne Apps (z. B. `traefik.example.org`): Das Dashboard belegt dort `/api` und `/dashboard`, und seine TLS-Option `pqonly` gilt per SNI für den ganzen Host — eine App auf demselben Host verlöre ihre `/api`-Pfade, und Traefik fiele wegen widersprüchlicher TLS-Optionen auf `default` zurück |
 | `DOCKBERT_CONTAINER_NAME` | nein | Containername, Default `dockbert_traefik` |
 | `DOCKBERT_USERS_FILE` | ja | Pfad zur `htpasswd`-Datei für das Dashboard (BasicAuth) |
 | `DOCKBERT_ACME_EMAIL` | ja | E-Mail für die Let's-Encrypt-Registrierung (Ablaufhinweise) |
@@ -113,6 +112,7 @@ Details zur Einrichtung: [`docs/letsencrypt-setup.md`](letsencrypt-setup.md)
 | Flag | Zweck |
 |---|---|
 | `--providers.docker.network=dockbert_net` | Docker-Provider prüft dieses Netz zuerst; nötig, wenn Ziel-Container in anderen Compose-Projekten laufen ([Docker-Provider](https://doc.traefik.io/traefik/reference/install-configuration/providers/docker/)) |
+| `--providers.file.directory=/etc/traefik/dynamic` + Volume `./config/dynamic` | Liest die dynamische Konfiguration aus [`config/dynamic/`](../config/dynamic/) (schreibgeschützt eingebunden), derzeit die TLS-Optionen `default` und `pqonly`; siehe Abschnitt [Post-Quanten-TLS](#post-quanten-tls). Ohne das Verzeichnis meldet der Dashboard-Router `unknown TLS options: pqonly@file` |
 | `--entrypoints.web.http.redirections.entrypoint.*` | Globaler Permanent-Redirect `web` → `websecure` (301 bei GET, 308 bei anderen Methoden, `https`) ([Entrypoints](https://doc.traefik.io/traefik/routing/entrypoints/)) |
 | `--api.insecure=false` + Dashboard-Router | Dashboard nur über gesicherten Router mit TLS und BasicAuth, nie direkt exponiert ([API-Sicherheit](https://doc.traefik.io/traefik/operations/api/)) |
 | `--certificatesresolvers.myresolver.acme.*` | ACME-Resolver mit HTTP-01-Challenge auf EntryPoint `web` ([ACME](https://doc.traefik.io/traefik/https/acme/)) |
@@ -137,7 +137,7 @@ Die TLS-Optionen stehen in [`config/dynamic/tls.yml`](../config/dynamic/tls.yml)
 
 | TLS-Option | Gilt für | Schlüsselaustausch |
 |---|---|---|
-| `default` | alle Router ohne eigene Option (Apps) | bevorzugt `X25519MLKEM768` (hybrid, post-quanten-sicher), Rückfall auf `X25519` und `CurveP256`; TLS 1.2 bleibt erlaubt |
+| `default` | alle Router ohne eigene Option (Apps) | bevorzugt `X25519MLKEM768` (hybrid, post-quanten-sicher), Rückfall auf `X25519`, `CurveP256`, `CurveP384` und `CurveP521`; TLS 1.2 bleibt erlaubt |
 | `pqonly` | Dashboard; Apps per Label `traefik.http.routers.<name>.tls.options=pqonly@file` | nur TLS 1.3 mit `X25519MLKEM768`, `SecP256r1MLKEM768` oder `SecP384r1MLKEM1024` |
 
 Hintergrund: Ein klassischer Schlüsselaustausch kann heute aufgezeichnet und später mit einem Quantencomputer entschlüsselt werden („harvest now, decrypt later“). Die hybriden Verfahren kombinieren X25519 bzw. ECDH mit ML-KEM und bleiben sicher, solange einer der beiden Teile hält.

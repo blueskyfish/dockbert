@@ -28,7 +28,8 @@
 
 The docker compose files is required some environment variables for start the Traefik service.
 
-- `DOCKBERT_DOMAIN` The domain for the dashboard
+- `DOCKBERT_DOMAIN` The domain for the dashboard. Use a dedicated host (e.g. `traefik.example.org`) that no app uses:
+  the dashboard takes over `/api` and `/dashboard` there, and its post-quantum-only TLS option applies to the whole host.
 - `DOCKBERT_CONTAINER_NAME` The container name. This is optional, default `dockbert_traefik`.
 - `DOCKBERT_USERS_FILE` The file with the user authorization (see section [Basic Auth User](#basic-auth-user))
 - `DOCKBERT_ACME_EMAIL` The email address for [Let's Encrypt][letsencrypt]
