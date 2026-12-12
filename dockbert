@@ -15,6 +15,23 @@ echo '                                          '
 COMMAND="${1:-help}"
 
 #
+# Change into the project directory (where docker-compose.yml and config/ live),
+# so the script works from any directory, also when linked into the PATH.
+#
+SOURCE="${BASH_SOURCE[0]}"
+while [ -L "${SOURCE}" ]; do
+  SOURCE_DIR=$(cd -P "$(dirname "${SOURCE}")" && pwd)
+  SOURCE=$(readlink "${SOURCE}")
+  [[ "${SOURCE}" != /* ]] && SOURCE="${SOURCE_DIR}/${SOURCE}"
+done
+DOCKBERT_HOME=$(cd -P "$(dirname "${SOURCE}")" && pwd)
+
+if ! cd "${DOCKBERT_HOME}"; then
+  echo "[Error] cannot change into the dockbert directory '${DOCKBERT_HOME}'"
+  exit 1
+fi
+
+#
 # Check the file "dockbert.env"
 #
 DOCKBERT_ENV=${HOME}/dockbert.env
