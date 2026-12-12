@@ -19,6 +19,10 @@ COMMAND="${1:-help}"
 # so the script works from any directory, also when linked into the PATH.
 #
 SOURCE="${BASH_SOURCE[0]}"
+# "bash dockbert" finds the script through the PATH, but BASH_SOURCE has no directory then
+if [[ "${SOURCE}" != */* ]] && [ ! -e "${SOURCE}" ]; then
+  SOURCE=$(command -v "${SOURCE}")
+fi
 while [ -L "${SOURCE}" ]; do
   SOURCE_DIR=$(cd -P "$(dirname "${SOURCE}")" && pwd)
   SOURCE=$(readlink "${SOURCE}")
